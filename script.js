@@ -1045,6 +1045,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (simBtn) {
       simBtn.addEventListener("click", () => {
         const triggerText = simBtn.getAttribute("data-trigger");
+        closeAdminModal();
         const chatSection = document.getElementById("preguntas");
         if (chatSection) {
           chatSection.scrollIntoView({ behavior: "smooth" });

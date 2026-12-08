@@ -34,7 +34,6 @@
         <a href="#nosotros" class="nav-link">Nosotros</a>
         <a href="#servicios" class="nav-link">Colección</a>
         <a href="#calidad" class="nav-link">Calidad</a>
-        <a href="#crisis" class="nav-link">Crisis (Fase 5)</a>
         <a href="#preguntas" class="nav-link">Asistente</a>
         <a href="#contacto" class="nav-link">Contacto</a>
         <a
@@ -449,45 +448,8 @@
       </div>
     </section>
 
-    <!-- ================= FASE 5: GESTIÓN DE CRISIS Y RETO MULTICANAL ================= -->
-    <section class="section" id="crisis">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">Fase 5 · Estrategia de Respuesta Multicanal</span>
-          <h2>Protocolo ante 4 Crisis Críticas</h2>
-          <p>
-            Ante situaciones de alto impacto, <strong>ANGEL MOON</strong> responde con coherencia de marca y tono adaptado en nuestros 3 canales principales:
-            <strong>WhatsApp</strong>, <strong>Correo Electrónico</strong> y <strong>Redes Sociales</strong>.
-          </p>
-        </div>
-
-        <div class="crisis-selector" role="tablist" aria-label="Seleccionar crisis crítica">
-          <button type="button" class="crisis-tab active" data-crisis="viral" role="tab" aria-selected="true">
-            <span class="crisis-num">01</span>
-            <span>Video viral contra la empresa</span>
-          </button>
-          <button type="button" class="crisis-tab" data-crisis="asistente" role="tab" aria-selected="false">
-            <span class="crisis-num">02</span>
-            <span>Respuesta inapropiada del asistente</span>
-          </button>
-          <button type="button" class="crisis-tab" data-crisis="datos" role="tab" aria-selected="false">
-            <span class="crisis-num">03</span>
-            <span>Filtración de base de datos</span>
-          </button>
-          <button type="button" class="crisis-tab" data-crisis="proveedor" role="tab" aria-selected="false">
-            <span class="crisis-num">04</span>
-            <span>Proveedor clave dejó de operar</span>
-          </button>
-        </div>
-
-        <div class="crisis-workspace" id="crisisWorkspace">
-          <!-- Renderizado dinámicamente desde script.js -->
-        </div>
-      </div>
-    </section>
-
     <!-- ================= CHATBOT DE PREGUNTAS FRECUENTES Y PEDIDOS PASO A PASO ================= -->
-    <section class="section section-tint" id="preguntas">
+    <section class="section" id="preguntas">
       <div class="container">
         <div class="section-header">
           <span class="section-eyebrow">Respuestas al Instante</span>
@@ -574,7 +536,7 @@
     </section>
 
     <!-- ================= CONTACTO DIRECTO CON WHATSAPP ================= -->
-    <section class="section" id="contacto">
+    <section class="section section-tint" id="contacto">
       <div class="container">
         <div class="section-header">
           <span class="section-eyebrow">Contacto Directo</span>
@@ -682,7 +644,6 @@
         <a href="#nosotros">Nosotros</a>
         <a href="#servicios">Colección y Precios</a>
         <a href="#calidad">Calidad</a>
-        <a href="#crisis">Crisis (Fase 5)</a>
         <a href="#preguntas">Asistente</a>
         <a href="#contacto">Contacto</a>
       </div>
@@ -849,9 +810,32 @@
           </div>
         </div>
 
-        <!-- Tab 3: Control de Crisis y Quejas -->
+        <!-- Tab 3: Control de Crisis y Quejas (Uso exclusivo Admin) -->
         <div class="admin-panel" id="adminPanel-quejas">
-          <div class="admin-toolbar">
+          <div class="admin-crisis-playbook">
+            <h3 class="admin-subhead">Playbook Interno · Protocolo ante 4 Crisis Críticas (Fase 5)</h3>
+            <div class="crisis-selector" role="tablist" aria-label="Seleccionar crisis crítica">
+              <button type="button" class="crisis-tab active" data-crisis="viral" role="tab" aria-selected="true">
+                <span class="crisis-num">01</span>
+                <span>Video viral contra la empresa</span>
+              </button>
+              <button type="button" class="crisis-tab" data-crisis="asistente" role="tab" aria-selected="false">
+                <span class="crisis-num">02</span>
+                <span>Respuesta inapropiada del asistente</span>
+              </button>
+              <button type="button" class="crisis-tab" data-crisis="datos" role="tab" aria-selected="false">
+                <span class="crisis-num">03</span>
+                <span>Filtración de base de datos</span>
+              </button>
+              <button type="button" class="crisis-tab" data-crisis="proveedor" role="tab" aria-selected="false">
+                <span class="crisis-num">04</span>
+                <span>Proveedor clave dejó de operar</span>
+              </button>
+            </div>
+            <div class="crisis-workspace" id="crisisWorkspace"></div>
+          </div>
+
+          <div class="admin-toolbar" style="margin-top: 22px;">
             <p class="admin-panel-note">Seguimiento de consultas, pagos pendientes y crisis multicanal (WhatsApp, Correo, Redes Sociales).</p>
             <button type="button" class="btn btn-primary btn-sm" id="toggleNewCrisisRowBtn">+ Registrar caso</button>
           </div>

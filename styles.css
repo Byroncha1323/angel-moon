@@ -1764,6 +1764,17 @@ ul {
   color: var(--text-muted);
 }
 
+.admin-subhead {
+  font-size: 1rem;
+  color: var(--brand-plum);
+  margin-bottom: 12px;
+}
+
+.admin-crisis-playbook {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
 .admin-inline-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
