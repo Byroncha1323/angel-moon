@@ -5,10 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ANGEL MOON | Fashion • Style • More — Boutique Femenina</title>
   <meta name="description" content="ANGEL MOON: tienda virtual de ropa y accesorios femeninos modernos, elegantes y accesibles. Apartados con el 50%, entregas en San José y pedidos por WhatsApp." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#5e303c" />
+  <link rel="canonical" href="https://angelmoon.vercel.app/" />
   <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
   <meta property="og:title" content="ANGEL MOON | Fashion • Style • More — Boutique Femenina" />
   <meta property="og:description" content="Moda femenina moderna, elegante y accesible. Apartados con el 50%, entregas en San José y atención personalizada por WhatsApp." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://angelmoon.vercel.app/" />
+  <meta property="og:image" content="/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="es_CR" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ANGEL MOON | Fashion • Style • More — Boutique Femenina" />
+  <meta name="twitter:description" content="Moda femenina moderna, elegante y accesible. Apartados con el 50%, entregas en San José y atención personalizada por WhatsApp." />
+  <meta name="twitter:image" content="/og-image.jpg" />
+
+  <script>
+    if (window.location.protocol === "http:" && !["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+      window.location.replace("https:" + window.location.href.slice(5));
+    }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "name": "ANGEL MOON",
+    "description": "Tienda virtual de ropa y accesorios femeninos modernos, elegantes y accesibles en San José, Costa Rica.",
+    "url": "https://angelmoon.vercel.app/",
+    "logo": "https://angelmoon.vercel.app/logo.png",
+    "image": "https://angelmoon.vercel.app/og-image.jpg",
+    "telephone": "+50670973956",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "San José",
+      "addressCountry": "CR"
+    },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "opens": "09:00",
+      "closes": "18:00"
+    }
+  }
+  </script>
 
   <!-- Google Fonts: Cormorant Garamond (elegante) + Plus Jakarta Sans (limpia y legible) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,7 +69,7 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="Inicio ANGEL MOON">
-        <img src="logo.png" alt="Logo de ANGEL MOON" class="brand-logo" />
+        <img src="logo.png" alt="Logo de ANGEL MOON" width="44" height="44" decoding="async" class="brand-logo" />
         <div class="brand-text">
           <span class="brand-name">ANGEL MOON</span>
           <span class="brand-tagline">Fashion · Style · More</span>
@@ -114,7 +160,7 @@
         <div class="hero-visual">
           <div class="logo-showcase">
             <div class="watercolor-glow"></div>
-            <img src="logo.png" alt="ANGEL MOON Logo Oficial" class="hero-logo-img" />
+            <img src="logo.png" alt="ANGEL MOON Logo Oficial" width="239" height="236" fetchpriority="high" decoding="async" class="hero-logo-img" />
           </div>
         </div>
       </div>
@@ -494,7 +540,7 @@
           <div class="chatbot-card" aria-label="Chat de preguntas frecuentes">
             <div class="chatbot-header">
               <div class="chatbot-agent">
-                <img src="logo.png" alt="Asistente ANGEL MOON" class="chatbot-avatar" />
+                <img src="logo.png" alt="Asistente ANGEL MOON" width="38" height="38" loading="lazy" decoding="async" class="chatbot-avatar" />
                 <div>
                   <strong>Asistente ANGEL MOON</strong>
                   <span class="chatbot-status">En línea · Respuesta inmediata</span>
@@ -520,12 +566,22 @@
               </div>
             </div>
 
-            <form class="chatbot-input-bar" id="chatbotForm">
+            <form class="chatbot-input-bar" id="chatbotForm" novalidate>
+              <input
+                type="text"
+                name="website"
+                id="chatbotHp"
+                class="hp-field"
+                tabindex="-1"
+                autocomplete="off"
+                aria-hidden="true"
+              />
               <input
                 type="text"
                 id="chatbotInput"
                 placeholder="Escribe tu pregunta aquí (ej. tallas, apartados, SINPE, entregas, cambios)..."
                 autocomplete="off"
+                maxlength="500"
                 required
               />
               <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
@@ -592,10 +648,14 @@
             <h3>Prepara tu mensaje de pedido o apartado</h3>
             <p class="form-subtitle">Completa los datos (o usa el Asistente Paso a Paso arriba) y te llevaremos directo al WhatsApp oficial de ANGEL MOON con tu pedido armado listo para enviar.</p>
 
-            <form id="whatsappOrderForm" class="order-form">
+            <form id="whatsappOrderForm" class="order-form" novalidate>
+              <div class="hp-field" aria-hidden="true">
+                <label for="orderCompany">No llenar este campo</label>
+                <input type="text" id="orderCompany" name="company" tabindex="-1" autocomplete="off" />
+              </div>
               <div class="form-group">
                 <label for="customerName">Tu nombre</label>
-                <input type="text" id="customerName" placeholder="Ej. María Fernanda López" required />
+                <input type="text" id="customerName" placeholder="Ej. María Fernanda López" minlength="2" maxlength="80" required />
               </div>
 
               <div class="form-group">
@@ -633,7 +693,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <img src="logo.png" alt="Logo ANGEL MOON" class="footer-logo" />
+        <img src="logo.png" alt="Logo ANGEL MOON" width="44" height="44" loading="lazy" decoding="async" class="footer-logo" />
         <div>
           <strong>ANGEL MOON</strong>
           <p>Fashion · Style · More — Boutique Femenina · San José, Costa Rica.</p>
@@ -646,6 +706,8 @@
         <a href="#calidad">Calidad</a>
         <a href="#preguntas">Asistente</a>
         <a href="#contacto">Contacto</a>
+        <a href="privacidad.html">Privacidad</a>
+        <a href="terminos.html">Términos y Condiciones</a>
       </div>
 
       <p class="footer-copy">&copy; <span id="currentYear"></span> ANGEL MOON. Todos los derechos reservados.</p>
@@ -670,7 +732,7 @@
     <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
       <div class="admin-modal-header">
         <div class="admin-modal-brand">
-          <img src="logo.png" alt="ANGEL MOON" class="admin-modal-logo" />
+          <img src="logo.png" alt="ANGEL MOON" width="40" height="40" loading="lazy" decoding="async" class="admin-modal-logo" />
           <div>
             <h2 id="adminModalTitle">Panel de Administración · ANGEL MOON</h2>
             <p>Control interno de pedidos, apartados (50%) y seguimiento de crisis</p>
@@ -924,6 +986,19 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <!-- ================= AVISO DE COOKIES ================= -->
+  <aside class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Aviso de cookies" hidden>
+    <div class="cookie-banner-content">
+      <p>
+        Usamos almacenamiento local esencial para guardar tu borrador de pedido y cookies analíticas opcionales para mejorar tu experiencia. Consulta nuestra <a href="privacidad.html">Política de Privacidad</a>.
+      </p>
+      <div class="cookie-banner-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="cookieEssentialBtn">Solo esenciales</button>
+        <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Aceptar</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="script.js" defer></script>
 </body>
 </html>

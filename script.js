@@ -163,14 +163,64 @@ document.addEventListener("DOMContentLoaded", () => {
   /* 6. Formulario rápido para preparar pedido y abrir WhatsApp con el texto listo */
   const orderForm = document.getElementById("whatsappOrderForm");
   const formFeedback = document.getElementById("formFeedback");
+  let lastOrderSubmitAt = 0;
 
   if (orderForm) {
     orderForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const name = document.getElementById("customerName").value.trim();
-      const service = document.getElementById("serviceType").value;
-      const details = document.getElementById("orderDetails").value.trim();
+      const hpInput = document.getElementById("orderCompany");
+      if (hpInput && hpInput.value.trim() !== "") {
+        return; // Bloqueo silencioso antispam (honeypot)
+      }
+
+      const now = Date.now();
+      if (now - lastOrderSubmitAt < 5000) {
+        if (formFeedback) {
+          formFeedback.className = "form-feedback is-error";
+          formFeedback.textContent = "Por favor espera unos segundos antes de enviar otra solicitud.";
+        }
+        return;
+      }
+
+      const nameEl = document.getElementById("customerName");
+      const serviceEl = document.getElementById("serviceType");
+      const detailsEl = document.getElementById("orderDetails");
+
+      [nameEl, serviceEl, detailsEl].forEach((el) => {
+        if (el) {
+          el.classList.remove("input-invalid");
+          el.removeAttribute("aria-invalid");
+        }
+      });
+
+      const name = (nameEl?.value || "").trim();
+      const service = serviceEl?.value || "";
+      const details = (detailsEl?.value || "").trim();
+
+      if (name.length < 2) {
+        nameEl?.classList.add("input-invalid");
+        nameEl?.setAttribute("aria-invalid", "true");
+        nameEl?.focus();
+        if (formFeedback) {
+          formFeedback.className = "form-feedback is-error";
+          formFeedback.textContent = "Por favor escribe tu nombre completo (mínimo 2 caracteres).";
+        }
+        return;
+      }
+
+      if (details.length < 5) {
+        detailsEl?.classList.add("input-invalid");
+        detailsEl?.setAttribute("aria-invalid", "true");
+        detailsEl?.focus();
+        if (formFeedback) {
+          formFeedback.className = "form-feedback is-error";
+          formFeedback.textContent = "Indícanos talla, color o detalles de entrega (mínimo 5 caracteres).";
+        }
+        return;
+      }
+
+      lastOrderSubmitAt = now;
 
       const formattedMessage =
         `Hola ANGEL MOON ✨, mi nombre es ${name}.\n` +
@@ -199,6 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (formFeedback) {
+        formFeedback.className = "form-feedback is-success";
         formFeedback.textContent = copied
           ? "✅ Pedido guardado y copiado. Abriendo WhatsApp con tu solicitud lista..."
           : "Abriendo WhatsApp oficial de ANGEL MOON con tu solicitud...";
@@ -775,11 +826,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  let lastChatSentAt = 0;
+
   if (chatbotForm && chatbotInput) {
     chatbotForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const hpChat = document.getElementById("chatbotHp");
+      if (hpChat && hpChat.value.trim() !== "") return;
+
+      const now = Date.now();
+      if (now - lastChatSentAt < 800) return;
+
       const userQuestion = chatbotInput.value.trim();
       if (!userQuestion) return;
+      lastChatSentAt = now;
 
       chatbotInput.value = "";
       const lower = userQuestion.toLowerCase();
@@ -1087,19 +1147,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const ADMIN_CRISIS_KEY = "angel_moon_admin_crisis_v2";
   const ADMIN_SAT_KEY = "angel_moon_admin_sat_v1";
   const ADMIN_AUTH_KEY = "angel_moon_admin_auth_v1";
-  const ADMIN_LOCK_KEY = "angel_moon_admin_lock_v1";
-  const ADMIN_ALLOWED_USERS = ["admin", "administradora"];
-  const ADMIN_PASS_SHA256 = "0d8bc232cb7ff70ac318871a6ba2a9a846d7c6f8cbba3041b24a56c03fe1df7a";
-
-  async function sha256Hex(text) {
-    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-    return null;
-  }
+  const ADMIN_TOKEN_KEY = "angel_moon_admin_token_v1";
 
   function getDefaultAdminClients() {
     return [
@@ -1697,52 +1745,42 @@ document.addEventListener("DOMContentLoaded", () => {
   if (adminLoginForm) {
     adminLoginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      let lockState = { attempts: 0, lockedUntil: 0 };
-      try {
-        lockState = JSON.parse(sessionStorage.getItem(ADMIN_LOCK_KEY) || "null") || lockState;
-      } catch {
-        // Ignorar
-      }
+      const user = (document.getElementById("adminUser")?.value || "").trim().toLowerCase();
+      const pass = document.getElementById("adminPass")?.value || "";
 
-      const now = Date.now();
-      if (lockState.lockedUntil && now < lockState.lockedUntil) {
-        const secs = Math.ceil((lockState.lockedUntil - now) / 1000);
-        if (adminLoginError) {
-          adminLoginError.textContent = `Demasiados intentos fallidos. Espera ${secs}s para volver a intentar.`;
-        }
+      if (!user || !pass) {
+        if (adminLoginError) adminLoginError.textContent = "Ingresa usuario y contraseña.";
         return;
       }
 
-      const user = (document.getElementById("adminUser")?.value || "").trim().toLowerCase();
-      const pass = document.getElementById("adminPass")?.value || "";
-      const passHash = await sha256Hex(pass);
-      const validPass = passHash ? passHash === ADMIN_PASS_SHA256 : btoa(pass) === "YW5nZWxtb29uMjAyNg==";
+      if (adminLoginError) adminLoginError.textContent = "Verificando credenciales...";
 
-      if (ADMIN_ALLOWED_USERS.includes(user) && validPass) {
-        try {
-          sessionStorage.removeItem(ADMIN_LOCK_KEY);
-        } catch {
-          // Ignorar
+      try {
+        const res = await fetch("/api/admin-auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user, pass }),
+        });
+        const data = await res.json();
+
+        if (res.ok && data.ok && data.token) {
+          try {
+            sessionStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+          } catch {
+            // Ignorar
+          }
+          setAdminAuthenticated(true);
+          if (adminLoginError) adminLoginError.textContent = "";
+          adminLoginForm.reset();
+          syncAdminViews();
+        } else {
+          if (adminLoginError) {
+            adminLoginError.textContent = data.error || "Usuario o contraseña incorrectos.";
+          }
         }
-        setAdminAuthenticated(true);
-        if (adminLoginError) adminLoginError.textContent = "";
-        adminLoginForm.reset();
-        syncAdminViews();
-      } else {
-        lockState.attempts = (lockState.attempts || 0) + 1;
-        if (lockState.attempts >= 5) {
-          lockState.lockedUntil = now + 30000;
-          lockState.attempts = 0;
-        }
-        try {
-          sessionStorage.setItem(ADMIN_LOCK_KEY, JSON.stringify(lockState));
-        } catch {
-          // Ignorar
-        }
+      } catch {
         if (adminLoginError) {
-          adminLoginError.textContent = lockState.lockedUntil > now
-            ? "Acceso bloqueado temporalmente por 30 segundos tras 5 intentos fallidos."
-            : `Usuario o contraseña incorrectos (intento ${lockState.attempts}/5).`;
+          adminLoginError.textContent = "No se pudo conectar con el servidor de autenticación.";
         }
       }
     });
@@ -1750,6 +1788,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (adminLogoutBtn) {
     adminLogoutBtn.addEventListener("click", () => {
+      try {
+        sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      } catch {
+        // Ignorar
+      }
       setAdminAuthenticated(false);
       syncAdminViews();
     });
@@ -1893,5 +1936,57 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     });
+  }
+
+  /* 11. Aviso de cookies y Analítica respetuosa con la privacidad */
+  const COOKIE_CONSENT_KEY = "angel_moon_cookie_consent_v1";
+  const cookieBanner = document.getElementById("cookieBanner");
+  const cookieAcceptBtn = document.getElementById("cookieAcceptBtn");
+  const cookieEssentialBtn = document.getElementById("cookieEssentialBtn");
+
+  function enableAnalytics() {
+    if (document.querySelector('script[data-am-analytics="1"]')) return;
+    window.va =
+      window.va ||
+      function () {
+        (window.vaq = window.vaq || []).push(arguments);
+      };
+    const s = document.createElement("script");
+    s.src = "/_vercel/insights/script.js";
+    s.defer = true;
+    s.dataset.amAnalytics = "1";
+    document.head.appendChild(s);
+  }
+
+  function handleCookieChoice(choice) {
+    try {
+      localStorage.setItem(COOKIE_CONSENT_KEY, choice);
+    } catch {
+      // Ignorar
+    }
+    if (cookieBanner) cookieBanner.hidden = true;
+    if (choice === "all") {
+      enableAnalytics();
+    }
+  }
+
+  let savedCookieChoice = null;
+  try {
+    savedCookieChoice = localStorage.getItem(COOKIE_CONSENT_KEY);
+  } catch {
+    savedCookieChoice = null;
+  }
+
+  if (savedCookieChoice === "all") {
+    enableAnalytics();
+  } else if (!savedCookieChoice && cookieBanner) {
+    cookieBanner.hidden = false;
+  }
+
+  if (cookieAcceptBtn) {
+    cookieAcceptBtn.addEventListener("click", () => handleCookieChoice("all"));
+  }
+  if (cookieEssentialBtn) {
+    cookieEssentialBtn.addEventListener("click", () => handleCookieChoice("essential"));
   }
 });

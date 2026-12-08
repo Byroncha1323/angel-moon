@@ -1,0 +1,16 @@
+{
+  "name": "ANGEL MOON — Boutique Femenina",
+  "short_name": "ANGEL MOON",
+  "description": "Tienda virtual de ropa y accesorios femeninos modernos, elegantes y accesibles en San José, Costa Rica.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf9f8",
+  "theme_color": "#5e303c",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "239x236",
+      "type": "image/png"
+    }
+  ]
+}

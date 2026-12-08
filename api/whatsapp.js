@@ -286,7 +286,6 @@ export async function GET(request) {
     ok: true,
     service: "ANGEL MOON - WhatsApp Cloud API Webhook",
     whatsappNumber: "+506 7097-3956",
-    verifyTokenDefault: "angel_moon_2026",
     steps: [
       "1. Nombre completo de la clienta",
       "2. Teléfono",
