@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ANGEL MOON | Fashion • Style • More — Boutique Femenina</title>
   <meta name="description" content="ANGEL MOON: tienda virtual de ropa y accesorios femeninos modernos, elegantes y accesibles. Apartados con el 50%, entregas en San José y pedidos por WhatsApp." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <meta property="og:title" content="ANGEL MOON | Fashion • Style • More — Boutique Femenina" />
+  <meta property="og:description" content="Moda femenina moderna, elegante y accesible. Apartados con el 50%, entregas en San José y atención personalizada por WhatsApp." />
+  <meta property="og:type" content="website" />
 
   <!-- Google Fonts: Cormorant Garamond (elegante) + Plus Jakarta Sans (limpia y legible) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,9 +32,10 @@
 
       <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
         <a href="#nosotros" class="nav-link">Nosotros</a>
-        <a href="#servicios" class="nav-link">Colección y Precios</a>
-        <a href="#calidad" class="nav-link">Calidad y Servicio</a>
-        <a href="#preguntas" class="nav-link">Asistente FAQ</a>
+        <a href="#servicios" class="nav-link">Colección</a>
+        <a href="#calidad" class="nav-link">Calidad</a>
+        <a href="#crisis" class="nav-link">Crisis (Fase 5)</a>
+        <a href="#preguntas" class="nav-link">Asistente</a>
         <a href="#contacto" class="nav-link">Contacto</a>
         <a
           href="https://wa.me/50670973956?text=Hola%20ANGEL%20MOON%2C%20me%20gustar%C3%ADa%20consultar%20por%20sus%20prendas%20disponibles."
@@ -41,6 +46,10 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.03 2a9.97 9.97 0 0 0-8.46 15.27L2 22l4.86-1.54A9.97 9.97 0 1 0 12.03 2Zm5.8 14.12c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.2-4.96-4.4-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.83 2.04.9 2.19.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.65-.08.17-.2.74-.86.94-1.16.2-.29.4-.24.67-.14.27.1 1.73.82 2.03.96.3.15.5.22.57.34.07.12.07.7-.17 1.38Z"/></svg>
           WhatsApp
         </a>
+        <button type="button" class="btn btn-admin btn-sm" id="openAdminBtn" aria-label="Acceso de Administradora">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a5 5 0 0 0-5 5v3H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V11a2 2 0 0 0-2-2h-2V6a5 5 0 0 0-5-5Zm-3 8V6a3 3 0 1 1 6 0v3H9Zm3 4a2 2 0 0 1 1 3.73V19a1 1 0 1 1-2 0v-2.27A2 2 0 0 1 12 13Z"/></svg>
+          Admin
+        </button>
       </nav>
 
       <button
@@ -189,7 +198,7 @@
           <button class="filter-btn" data-filter="accesorios" role="tab" aria-selected="false">Accesorios y Temporada</button>
         </div>
 
-        <!-- Tarjetas de prendas (Formato limpio de Bazar Copi Art) -->
+        <!-- Tarjetas de prendas ANGEL MOON -->
         <div class="services-grid" id="servicesGrid">
           <!-- 1. Blusas Satinadas y Elegantes -->
           <article class="service-card" data-category="blusas">
@@ -203,6 +212,7 @@
               <li><span>Tallas disponibles</span><strong>S · M · L</strong></li>
             </ul>
             <p class="service-note">Prendas frescas con caída suave ideales para combinar en oficina o salidas.</p>
+            <button type="button" class="btn-card-select" data-category-label="Blusas Satinadas y Casuales (₡12.500 – ₡14.900)">Consultar / Apartar esta prenda →</button>
           </article>
 
           <!-- 2. Tops y Bodys -->
@@ -217,6 +227,7 @@
               <li><span>Tallas disponibles</span><strong>XS · S · M · L</strong></li>
             </ul>
             <p class="service-note">Diseños que se ajustan con comodidad y resaltan tu estilo personal.</p>
+            <button type="button" class="btn-card-select" data-category-label="Tops y Bodys Modernos (₡8.900 – ₡11.900)">Consultar / Apartar esta prenda →</button>
           </article>
 
           <!-- 3. Vestidos Casuales y de Noche -->
@@ -231,6 +242,7 @@
               <li><span>Tallas disponibles</span><strong>S · M · L</strong></li>
             </ul>
             <p class="service-note">Opciones bonitas y modernas con posibilidad de apartado abonando el 50%.</p>
+            <button type="button" class="btn-card-select" data-category-label="Vestidos Midi y de Ocasión (₡16.500 – ₡21.900)">Consultar / Apartar esta prenda →</button>
           </article>
 
           <!-- 4. Conjuntos Femeninos -->
@@ -245,6 +257,7 @@
               <li><span>Tallas disponibles</span><strong>S · M · L</strong></li>
             </ul>
             <p class="service-note">Outfits completos listos para lucir increíble en cualquier evento.</p>
+            <button type="button" class="btn-card-select" data-category-label="Conjuntos Coordinados 2 Piezas (₡18.900 – ₡24.500)">Consultar / Apartar esta prenda →</button>
           </article>
 
           <!-- 5. Pantalones Palazzo y Vestir -->
@@ -259,6 +272,7 @@
               <li><span>Tallas disponibles</span><strong>S · M · L (26–34)</strong></li>
             </ul>
             <p class="service-note">Excelente acabado, comodidad y silueta favorecedora.</p>
+            <button type="button" class="btn-card-select" data-category-label="Pantalones Palazzo y Tiro Alto (₡17.500 – ₡19.900)">Consultar / Apartar esta prenda →</button>
           </article>
 
           <!-- 6. Jeans y Faldas -->
@@ -273,6 +287,7 @@
               <li><span>Tallas disponibles</span><strong>26 · 28 · 30 · 32 · 34</strong></li>
             </ul>
             <p class="service-note">Escríbenos cuál te interesa para verificar medidas exactas y stock.</p>
+            <button type="button" class="btn-card-select" data-category-label="Jeans y Faldas Modernas (₡13.900 – ₡21.500)">Consultar / Apartar esta prenda →</button>
           </article>
 
           <!-- 7. Abrigos, Blazers y Suéteres -->
@@ -287,6 +302,7 @@
               <li><span>Tallas disponibles</span><strong>S · M · L</strong></li>
             </ul>
             <p class="service-note">El complemento ideal para elevar tus combinaciones de outfits.</p>
+            <button type="button" class="btn-card-select" data-category-label="Blazers y Suéteres de Temporada (₡14.500 – ₡22.900)">Consultar / Apartar esta prenda →</button>
           </article>
 
           <!-- 8. Bolsos y Carteras -->
@@ -300,6 +316,7 @@
               <li><span>Cartera crossbody</span><strong>₡12.900</strong></li>
             </ul>
             <p class="service-note">Diseños femeninos en tonos neutros, negro y oro rosa.</p>
+            <button type="button" class="btn-card-select" data-category-label="Bolsos y Carteras (₡10.500 – ₡12.900)">Consultar / Apartar esta prenda →</button>
           </article>
 
           <!-- 9. Accesorios Femeninos -->
@@ -317,6 +334,7 @@
               <li><span>Prendas para el cabello</span><strong>Desde ₡2.500</strong></li>
             </ul>
             <p class="service-note">Envíanos una fotografía de la prenda o accesorio que deseas para confirmar disponibilidad inmediata.</p>
+            <button type="button" class="btn-card-select" data-category-label="Accesorios Femeninos Rose Gold (Desde ₡2.500)">Consultar / Apartar accesorio →</button>
           </article>
         </div>
 
@@ -431,8 +449,45 @@
       </div>
     </section>
 
+    <!-- ================= FASE 5: GESTIÓN DE CRISIS Y RETO MULTICANAL ================= -->
+    <section class="section" id="crisis">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Fase 5 · Estrategia de Respuesta Multicanal</span>
+          <h2>Protocolo ante 4 Crisis Críticas</h2>
+          <p>
+            Ante situaciones de alto impacto, <strong>ANGEL MOON</strong> responde con coherencia de marca y tono adaptado en nuestros 3 canales principales:
+            <strong>WhatsApp</strong>, <strong>Correo Electrónico</strong> y <strong>Redes Sociales</strong>.
+          </p>
+        </div>
+
+        <div class="crisis-selector" role="tablist" aria-label="Seleccionar crisis crítica">
+          <button type="button" class="crisis-tab active" data-crisis="viral" role="tab" aria-selected="true">
+            <span class="crisis-num">01</span>
+            <span>Video viral contra la empresa</span>
+          </button>
+          <button type="button" class="crisis-tab" data-crisis="asistente" role="tab" aria-selected="false">
+            <span class="crisis-num">02</span>
+            <span>Respuesta inapropiada del asistente</span>
+          </button>
+          <button type="button" class="crisis-tab" data-crisis="datos" role="tab" aria-selected="false">
+            <span class="crisis-num">03</span>
+            <span>Filtración de base de datos</span>
+          </button>
+          <button type="button" class="crisis-tab" data-crisis="proveedor" role="tab" aria-selected="false">
+            <span class="crisis-num">04</span>
+            <span>Proveedor clave dejó de operar</span>
+          </button>
+        </div>
+
+        <div class="crisis-workspace" id="crisisWorkspace">
+          <!-- Renderizado dinámicamente desde script.js -->
+        </div>
+      </div>
+    </section>
+
     <!-- ================= CHATBOT DE PREGUNTAS FRECUENTES Y PEDIDOS PASO A PASO ================= -->
-    <section class="section" id="preguntas">
+    <section class="section section-tint" id="preguntas">
       <div class="container">
         <div class="section-header">
           <span class="section-eyebrow">Respuestas al Instante</span>
@@ -519,7 +574,7 @@
     </section>
 
     <!-- ================= CONTACTO DIRECTO CON WHATSAPP ================= -->
-    <section class="section section-tint" id="contacto">
+    <section class="section" id="contacto">
       <div class="container">
         <div class="section-header">
           <span class="section-eyebrow">Contacto Directo</span>
@@ -627,6 +682,7 @@
         <a href="#nosotros">Nosotros</a>
         <a href="#servicios">Colección y Precios</a>
         <a href="#calidad">Calidad</a>
+        <a href="#crisis">Crisis (Fase 5)</a>
         <a href="#preguntas">Asistente</a>
         <a href="#contacto">Contacto</a>
       </div>
@@ -635,7 +691,7 @@
     </div>
   </footer>
 
-  <!-- Botón flotante de WhatsApp (idéntico al proyecto del Bazar) -->
+  <!-- Botón flotante de WhatsApp ANGEL MOON -->
   <a
     href="https://wa.me/50670973956?text=Hola%20ANGEL%20MOON%2C%20me%20gustar%C3%ADa%20hacer%20una%20consulta."
     target="_blank"
@@ -647,6 +703,145 @@
   >
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.03 2a9.97 9.97 0 0 0-8.46 15.27L2 22l4.86-1.54A9.97 9.97 0 1 0 12.03 2Zm5.8 14.12c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.2-4.96-4.4-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.83 2.04.9 2.19.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.65-.08.17-.2.74-.86.94-1.16.2-.29.4-.24.67-.14.27.1 1.73.82 2.03.96.3.15.5.22.57.34.07.12.07.7-.17 1.38Z"/></svg>
   </a>
+
+  <!-- ================= MODAL DE ADMINISTRACIÓN (DETRÁS DE TELÓN) ================= -->
+  <div class="admin-modal-overlay" id="adminModalOverlay" hidden>
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <div class="admin-modal-header">
+        <div class="admin-modal-brand">
+          <img src="logo.png" alt="ANGEL MOON" class="admin-modal-logo" />
+          <div>
+            <h2 id="adminModalTitle">Panel de Administración · ANGEL MOON</h2>
+            <p>Control interno de pedidos, apartados (50%) y seguimiento de crisis</p>
+          </div>
+        </div>
+        <button type="button" class="admin-close-btn" id="closeAdminBtn" aria-label="Cerrar panel">&times;</button>
+      </div>
+
+      <!-- Vista 1: Login -->
+      <div class="admin-login-view" id="adminLoginView">
+        <form id="adminLoginForm" class="admin-login-form">
+          <p class="admin-login-desc">Ingresa las credenciales de administradora para acceder al control detrás de telón.</p>
+          <div class="form-group">
+            <label for="adminUser">Usuario</label>
+            <input type="text" id="adminUser" placeholder="Ej. admin" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPass">Contraseña</label>
+            <input type="password" id="adminPass" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
+          </div>
+          <p class="admin-login-error" id="adminLoginError" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Ingresar al Panel</button>
+        </form>
+      </div>
+
+      <!-- Vista 2: Dashboard Backstage -->
+      <div class="admin-dashboard-view" id="adminDashboardView" hidden>
+        <div class="admin-topbar">
+          <div class="admin-kpis" id="adminKpis"></div>
+          <div class="admin-topbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="exportAdminCsvBtn">Exportar CSV</button>
+            <button type="button" class="btn btn-sm btn-admin-logout" id="adminLogoutBtn">Cerrar sesión</button>
+          </div>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab active" data-atab="registros">Registros de Pedidos y Apartados</button>
+          <button type="button" class="admin-tab" data-atab="quejas">Control de Crisis y Quejas (Fase 5)</button>
+        </div>
+
+        <!-- Tab 1: Pedidos y Apartados -->
+        <div class="admin-panel active" id="adminPanel-registros">
+          <div class="admin-toolbar">
+            <input type="search" id="adminSearchInput" class="admin-search" placeholder="Buscar por clienta, teléfono, prenda o estado..." />
+            <select id="adminStatusFilter" class="admin-filter-select" aria-label="Filtrar por estado">
+              <option value="all">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Apartado 50%">Apartado 50%</option>
+              <option value="Pagado">Pagado</option>
+              <option value="Entregado">Entregado</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="toggleNewOrderRowBtn">+ Nuevo registro</button>
+          </div>
+
+          <form id="adminNewOrderForm" class="admin-inline-form" hidden>
+            <input type="text" id="newOrderName" placeholder="Nombre de clienta" required />
+            <input type="text" id="newOrderPhone" placeholder="Teléfono (ej. 8888-8888)" required />
+            <input type="email" id="newOrderEmail" placeholder="Correo electrónico" />
+            <input type="text" id="newOrderCategory" placeholder="Prenda o categoría" required />
+            <input type="text" id="newOrderDetails" placeholder="Talla, color, detalles..." required />
+            <select id="newOrderStatus">
+              <option value="Pendiente">Pendiente</option>
+              <option value="Apartado 50%">Apartado 50%</option>
+              <option value="Pagado">Pagado</option>
+              <option value="Entregado">Entregado</option>
+            </select>
+            <button type="submit" class="btn btn-whatsapp btn-sm">Guardar</button>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Clienta</th>
+                  <th>Contacto</th>
+                  <th>Prenda / Categoría</th>
+                  <th>Detalles</th>
+                  <th>Origen</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Control de Crisis y Quejas -->
+        <div class="admin-panel" id="adminPanel-quejas">
+          <div class="admin-toolbar">
+            <p class="admin-panel-note">Registro interno de incidencias y quejas multicanal (WhatsApp, Correo, Redes Sociales).</p>
+            <button type="button" class="btn btn-primary btn-sm" id="toggleNewCrisisRowBtn">+ Registrar queja</button>
+          </div>
+
+          <form id="adminNewCrisisForm" class="admin-inline-form" hidden>
+            <input type="text" id="newCrisisClient" placeholder="Clienta / Usuario" required />
+            <select id="newCrisisType">
+              <option value="Video viral contra la empresa">1. Video viral contra la empresa</option>
+              <option value="Respuesta inapropiada del asistente">2. Respuesta inapropiada del asistente</option>
+              <option value="Filtración de base de datos">3. Filtración de base de datos</option>
+              <option value="Proveedor clave dejó de operar">4. Proveedor clave dejó de operar</option>
+            </select>
+            <select id="newCrisisChannel">
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Correo Electrónico">Correo Electrónico</option>
+              <option value="Redes Sociales">Redes Sociales</option>
+            </select>
+            <input type="text" id="newCrisisSummary" placeholder="Resumen de la queja y acción tomada" required />
+            <button type="submit" class="btn btn-whatsapp btn-sm">Registrar</button>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Clienta / Canal</th>
+                  <th>Crisis Crítica</th>
+                  <th>Detalle / Seguimiento</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adminCrisisBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>

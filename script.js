@@ -1,12 +1,24 @@
 /* ==========================================================================
-   ANGEL MOON — Lógica Principal y Asistente Conectado a WhatsApp (script.js)
-   Formato y flujo idénticos al proyecto Bazar Copi Art, adaptados a ANGEL MOON
+   ANGEL MOON — Lógica Principal, Fase 5 Multicanal y Asistente WhatsApp
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
   const WHATSAPP_PHONE = "50670973956";
   const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_PHONE}`;
   const STORAGE_ORDER_KEY = "angel_moon_saved_order_v2";
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  /**
+   * Escapa caracteres HTML en textos ingresados por la clienta
+   */
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
   /**
    * Genera la URL oficial de la API de WhatsApp con el mensaje pre-cargado
@@ -110,6 +122,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  /* 4b. Selección rápida desde tarjetas del catálogo hacia el formulario */
+  const cardSelectButtons = document.querySelectorAll(".btn-card-select");
+  const serviceSelect = document.getElementById("serviceType");
+  const orderDetailsInput = document.getElementById("orderDetails");
+  const contactSection = document.getElementById("contacto");
+
+  cardSelectButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const label = btn.getAttribute("data-category-label");
+      if (serviceSelect && label) {
+        serviceSelect.value = label;
+      }
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: "smooth" });
+      }
+      if (orderDetailsInput) {
+        setTimeout(() => orderDetailsInput.focus(), 400);
+      }
+    });
+  });
+
   /* 5. Pestañas de Calidad y Compromiso */
   const qTabs = document.querySelectorAll(".q-tab");
   const qPanels = document.querySelectorAll(".q-panel");
@@ -145,6 +178,15 @@ document.addEventListener("DOMContentLoaded", () => {
         `• Detalles / Talla: ${details}`;
 
       saveOrderToPageMemory(formattedMessage);
+      addAdminOrderRecord({
+        name,
+        phone: "Por WhatsApp",
+        email: "-",
+        category: service,
+        details,
+        source: "Formulario Web",
+        status: details.toLowerCase().includes("apart") ? "Apartado 50%" : "Pendiente",
+      });
 
       let copied = false;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -256,6 +298,61 @@ document.addEventListener("DOMContentLoaded", () => {
   function matchFreeTextQuestion(rawText) {
     const text = rawText.toLowerCase();
 
+    if (
+      text.includes("queja") ||
+      text.includes("reclamo") ||
+      text.includes("molesta") ||
+      text.includes("mal servicio") ||
+      text.includes("problema") ||
+      text.includes("estafa")
+    ) {
+      return (
+        "Lamentamos sinceramente cualquier inconveniente que hayas tenido con tu experiencia en <strong>ANGEL MOON</strong>. 🤍<br><br>" +
+        "Tu tranquilidad y confianza son nuestra prioridad. Te invito a escribirnos directamente por <strong>WhatsApp</strong> con los detalles o fotografía de tu caso para que nuestra encargada te brinde una solución inmediata y personalizada."
+      );
+    }
+    if (text.includes("video") || text.includes("viral") || text.includes("comentario")) {
+      return (
+        "Agradecemos que nos lo comuniques. En <strong>ANGEL MOON</strong> escuchamos con respeto y transparencia cada experiencia compartida en redes. ✨<br><br>" +
+        "Queremos revisar tu caso de inmediato para darte una respuesta justa y verificar tu prenda o pedido directamente con la encargada."
+      );
+    }
+    if (
+      text.includes("inapropiad") ||
+      text.includes("groser") ||
+      text.includes("asistente") ||
+      text.includes("bot") ||
+      text.includes("mala respuesta")
+    ) {
+      return (
+        "Te pedimos una sincera disculpa si alguna respuesta automática no fue clara o adecuada. 🙏<br><br>" +
+        "Ya estamos escalando tu consulta para que nuestra encargada te atienda de forma directa, amable y humana a través de WhatsApp."
+      );
+    }
+    if (
+      text.includes("datos") ||
+      text.includes("filtracion") ||
+      text.includes("filtración") ||
+      text.includes("privacidad") ||
+      text.includes("seguridad")
+    ) {
+      return (
+        "En <strong>ANGEL MOON</strong> protegemos tus datos personales (nombre, teléfono y correo) con total confidencialidad y únicamente para coordinar tus pedidos y apartados. 🔒<br><br>" +
+        "Si tienes cualquier inquietud sobre tu información o deseas solicitar su revisión o eliminación, comunícate de inmediato con nuestra encargada por WhatsApp o correo oficial."
+      );
+    }
+    if (
+      text.includes("proveedor") ||
+      text.includes("dejo de operar") ||
+      text.includes("dejó de operar") ||
+      text.includes("retraso") ||
+      text.includes("no llega")
+    ) {
+      return (
+        "Comprendemos tu preocupación. Cuando un proveedor externo presenta inconvenientes, en <strong>ANGEL MOON</strong> respaldamos el 100% de tu apartado. 💎<br><br>" +
+        "Te ofrecemos cambio inmediato por una prenda equivalente de nuestra colección o el reintegro total de tu abono. Escríbenos por WhatsApp para resolverlo hoy mismo."
+      );
+    }
     if (
       text.includes("gracias") ||
       text.includes("adios") ||
@@ -485,16 +582,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const lower = clean.toLowerCase();
 
     // Sincronizar en segundo plano con /api/whatsapp en Vercel
-    fetch("/api/whatsapp", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        mode: "simulate",
-        sessionId: webSessionId,
-        text: clean,
-        session: stepSession,
-      }),
-    }).catch(() => {});
+    if (window.location.protocol.startsWith("http")) {
+      fetch("/api/whatsapp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "simulate",
+          sessionId: webSessionId,
+          text: clean,
+          session: stepSession,
+        }),
+      }).catch(() => {});
+    }
 
     const isReset =
       !stepSession ||
@@ -535,7 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chatbotInput.placeholder = "Paso 2: Escribe tu número de teléfono (ej. 8888-8888)...";
       }
       appendStepBotMessage(
-        `¡Mucho gusto, <strong>${stepSession.name}</strong>! 💖<br><br>` +
+        `¡Mucho gusto, <strong>${escapeHTML(stepSession.name)}</strong>! 💖<br><br>` +
           `<strong>Paso 2 de 5:</strong> Indícanos tu <strong>número de teléfono</strong> de contacto (ej. 8888-8888):`
       );
       return;
@@ -553,14 +652,14 @@ document.addEventListener("DOMContentLoaded", () => {
         chatbotInput.placeholder = "Paso 3: Escribe tu correo electrónico (ej. maria@correo.com)...";
       }
       appendStepBotMessage(
-        `Teléfono registrado (<strong>${stepSession.phone}</strong>). 📱<br><br>` +
+        `Teléfono registrado (<strong>${escapeHTML(stepSession.phone)}</strong>). 📱<br><br>` +
           `<strong>Paso 3 de 5:</strong> Ahora escribe tu <strong>correo electrónico</strong>:`
       );
       return;
     }
 
     if (stepSession.step === "ASK_EMAIL") {
-      if (!clean.includes("@") || !clean.includes(".")) {
+      if (!EMAIL_REGEX.test(clean)) {
         appendStepBotMessage("Por favor ingresa un <strong>correo electrónico válido</strong> (ej. clienta@correo.com):");
         return;
       }
@@ -570,7 +669,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chatbotInput.placeholder = "Paso 4: Escribe un número del 1 al 9 o haz clic en una opción...";
       }
       appendStepBotMessage(
-        `¡Gracias, <strong>${stepSession.name}</strong>! Ya guardamos tus datos.<br><br>` +
+        `¡Gracias, <strong>${escapeHTML(stepSession.name)}</strong>! Ya guardamos tus datos.<br><br>` +
           `<strong>Paso 4 de 5:</strong> Escribe el <strong>número (del 1 al 9)</strong> o haz clic en la categoría de prenda que buscas:`,
         renderNumberedMenuButtonsHTML()
       );
@@ -612,23 +711,36 @@ document.addEventListener("DOMContentLoaded", () => {
       const waFormatted = buildWhatsAppOrderText(completedSnapshot);
       const waDirectUrl = buildWhatsAppUrl(waFormatted);
       saveOrderToPageMemory(waFormatted);
+      addAdminOrderRecord({
+        name: completedSnapshot.name,
+        phone: completedSnapshot.phone,
+        email: completedSnapshot.email,
+        category: completedSnapshot.serviceName,
+        details: completedSnapshot.details,
+        source: "Asistente 5 Pasos",
+        status: completedSnapshot.details.toLowerCase().includes("apart") ? "Apartado 50%" : "Pendiente",
+      });
       await copyTextToClipboard(waFormatted);
 
       // Rellenar también el formulario de contacto inferior automáticamente
       const nameInput = document.getElementById("customerName");
       const detailsInput = document.getElementById("orderDetails");
+      const cleanServiceOption = completedSnapshot.serviceName.replace(/^\d+\.\s*/, "");
       if (nameInput) nameInput.value = completedSnapshot.name;
+      if (serviceSelect && cleanServiceOption) {
+        serviceSelect.value = cleanServiceOption;
+      }
       if (detailsInput) {
         detailsInput.value = `Tel: ${completedSnapshot.phone} | Correo: ${completedSnapshot.email} | Prenda: ${completedSnapshot.serviceName} | Detalles: ${completedSnapshot.details}`;
       }
 
       const summaryHTML =
         `🎉 <strong>¡Ficha de Pedido / Apartado Lista para Enviar!</strong><br><br>` +
-        `• <strong>Clienta:</strong> ${completedSnapshot.name}<br>` +
-        `• <strong>Teléfono:</strong> ${completedSnapshot.phone}<br>` +
-        `• <strong>Correo:</strong> ${completedSnapshot.email}<br>` +
-        `• <strong>Categoría:</strong> ${completedSnapshot.serviceName}<br>` +
-        `• <strong>Talla y Detalles:</strong> ${completedSnapshot.details}<br><br>` +
+        `• <strong>Clienta:</strong> ${escapeHTML(completedSnapshot.name)}<br>` +
+        `• <strong>Teléfono:</strong> ${escapeHTML(completedSnapshot.phone)}<br>` +
+        `• <strong>Correo:</strong> ${escapeHTML(completedSnapshot.email)}<br>` +
+        `• <strong>Categoría:</strong> ${escapeHTML(completedSnapshot.serviceName)}<br>` +
+        `• <strong>Talla y Detalles:</strong> ${escapeHTML(completedSnapshot.details)}<br><br>` +
         `Tu pedido ya quedó guardado y pre-cargado. Haz clic abajo para abrir el WhatsApp de <strong>ANGEL MOON</strong> con toda tu lista ya escrita:`;
 
       const actionsHTML = `
@@ -648,7 +760,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function handleStepBotUserInput(text) {
-    appendChatMessage("user", text, false);
+    appendChatMessage("user", escapeHTML(text), false);
     await processLocalOrRemoteStep(text);
     if (chatbotInput) chatbotInput.focus();
   }
@@ -684,7 +796,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      appendChatMessage("user", userQuestion, false);
+      appendChatMessage("user", escapeHTML(userQuestion), false);
       const answerHTML = matchFreeTextQuestion(userQuestion);
       setTimeout(() => {
         appendChatMessage("bot", answerHTML, true, userQuestion);
@@ -697,16 +809,754 @@ document.addEventListener("DOMContentLoaded", () => {
       stepBotActive = false;
       stepSession = null;
       if (chatbotInput) {
-        chatbotInput.placeholder = "Escribe tu pregunta aquí (ej. tallas, apartados, SINPE, entregas)...";
+        chatbotInput.placeholder = "Escribe tu pregunta aquí (ej. tallas, apartados, SINPE, entregas, cambios)...";
       }
       chatbotMessages.innerHTML = `
         <div class="chat-msg bot">
           <div class="chat-bubble">
             ¡Holaaa! 👋 Bienvenida a <strong>ANGEL MOON</strong>. Gracias por escribirnos. Estamos felices de ayudarte.<br><br>
-            Selecciona <strong>"👗 Hacer Pedido o Apartado Paso a Paso"</strong> a la izquierda para registrar tu prenda con menú numérico, o elige una pregunta frecuente.
+            ¿Qué información necesitas?<br>
+            • Ver prendas disponibles.<br>
+            • Consultar precios y tallas.<br>
+            • Información sobre apartados.<br>
+            • Información sobre entregas.<br><br>
+            <em>¡Estamos para servirte! Selecciona una opción a la izquierda o escribe tu consulta abajo.</em>
           </div>
         </div>
       `;
+    });
+  }
+
+  /* 9. Fase 5: Protocolo de 4 Crisis Críticas y Estrategia Multicanal */
+  const crisisTabs = document.querySelectorAll(".crisis-tab");
+  const crisisWorkspace = document.getElementById("crisisWorkspace");
+
+  const CRISIS_DATA = {
+    viral: {
+      badge: "Crisis 01 · Reputación Digital",
+      strategy: "Tono empático, transparente y orientado a solución",
+      title: "Video viral contra la empresa",
+      complaint:
+        "\"Acabo de ver un video en TikTok diciendo que una blusa llegó diferente a la foto y que no contestaron rápido. ¿Cómo sé que mi compra en ANGEL MOON es segura?\"",
+      botTrigger: "Vi un video viral con una queja sobre una prenda, ¿qué respuesta dan?",
+      channels: [
+        {
+          id: "whatsapp",
+          name: "WhatsApp",
+          tone: "Cercano y resolutivo",
+          body:
+            "¡Holaaa! 🤍 Gracias por escribirnos con total confianza. En ANGEL MOON tomamos cada comentario con mucha seriedad.\n\n" +
+            "Ya estamos atendiendo personalmente ese caso con la clienta para revisar la prenda y darle una solución justa hoy mismo. Recuerda que antes de cada envío o entrega te enviamos foto y medidas reales de tu prenda para tu tranquilidad. ¿Te gustaría que revisemos juntas la prenda que te interesa?",
+        },
+        {
+          id: "email",
+          name: "Correo Electrónico",
+          tone: "Formal y estructurado",
+          body:
+            "Asunto: Respuesta oficial y compromiso de calidad — ANGEL MOON\n\n" +
+            "Estimada clienta:\n" +
+            "Agradecemos que se haya comunicado con nosotros. En ANGEL MOON nuestra prioridad es la satisfacción y transparencia en cada compra.\n\n" +
+            "Respecto a la situación mencionada, nuestra encargada ya estableció contacto directo para realizar la revisión correspondiente y aplicar nuestra política de garantía y cambio. Reafirmamos nuestro compromiso de enviar verificación fotográfica previa en cada pedido.\n\n" +
+            "Quedamos a su entera disposición,\nEquipo ANGEL MOON · Fashion • Style • More",
+        },
+        {
+          id: "social",
+          name: "Redes Sociales",
+          tone: "Público, sereno y humano",
+          body:
+            "En ANGEL MOON escuchamos con respeto cada experiencia. 🤍 Ya nos pusimos en contacto directo por mensaje privado para revisar el caso y brindar una solución inmediata.\n\n" +
+            "Seguimos mejorando cada detalle para ofrecerles prendas de calidad, medidas verificadas y atención honesta. Gracias por su confianza ✨.",
+        },
+      ],
+    },
+    asistente: {
+      badge: "Crisis 02 · Atención Automatizada",
+      strategy: "Disculpa inmediata + escalado humano",
+      title: "Respuesta inapropiada del asistente",
+      complaint:
+        "\"Le pregunté al asistente virtual por un cambio de talla y sentí que la respuesta fue fría y no resolvió mi problema.\"",
+      botTrigger: "El asistente me dio una respuesta inapropiada y no resolvió mi consulta.",
+      channels: [
+        {
+          id: "whatsapp",
+          name: "WhatsApp",
+          tone: "Cálido y directo",
+          body:
+            "¡Hola! 🙏 Te pedimos una sincera disculpa si la respuesta automática del asistente no fue clara ni cálida como mereces.\n\n" +
+            "A partir de este momento te atiendo personalmente. Cuéntame qué talla o cambio necesitas revisar y lo solucionamos juntas de inmediato. 💖",
+        },
+        {
+          id: "email",
+          name: "Correo Electrónico",
+          tone: "Formal y correctivo",
+          body:
+            "Asunto: Disculpa por atención automatizada y seguimiento personalizado — ANGEL MOON\n\n" +
+            "Estimada clienta:\n" +
+            "Lamentamos sinceramente el inconveniente ocasionado por la respuesta de nuestro asistente virtual. Su retroalimentación es muy valiosa para nosotros.\n\n" +
+            "Hemos escalado su caso directamente a la encargada de tienda y estamos ajustando el flujo del asistente para evitar que vuelva a ocurrir. Puede responder a este correo o escribirnos al +506 7097-3956 para resolver su cambio de inmediato.\n\n" +
+            "Atentamente,\nDirección de Servicio al Cliente · ANGEL MOON",
+        },
+        {
+          id: "social",
+          name: "Redes Sociales",
+          tone: "Transparente y cercano",
+          body:
+            "¡Gracias por avisarnos! 🙏 Nuestra esencia en ANGEL MOON es el trato amable y cercano. Lamentamos si nuestro bot automático no estuvo a la altura; ya estamos ajustándolo y nuestra encargada te atiende directo por WhatsApp (+506 7097-3956) para ayudarte hoy mismo. 🤍",
+        },
+      ],
+    },
+    datos: {
+      badge: "Crisis 03 · Privacidad y Seguridad",
+      strategy: "Respaldo institucional, calma y acción clara",
+      title: "Filtración de base de datos",
+      complaint:
+        "\"Me preocupa que mi número de teléfono, correo y datos de apartado hayan quedado expuestos. ¿Qué está haciendo ANGEL MOON?\"",
+      botTrigger: "Me preocupa una posible filtración de datos personales y privacidad.",
+      channels: [
+        {
+          id: "whatsapp",
+          name: "WhatsApp",
+          tone: "Sereno y protector",
+          body:
+            "Hola, entendemos completamente tu preocupación y agradecemos que nos escribas. 🔒\n\n" +
+            "En ANGEL MOON protegemos tus datos (nombre, teléfono y correo) exclusivamente para coordinar tus pedidos y apartados. Ya revisamos nuestros accesos de forma preventiva y te confirmamos que no solicitamos contraseñas ni datos bancarios por chat. Si deseas actualizar o eliminar tu registro, solo indícanos y lo hacemos al instante.",
+        },
+        {
+          id: "email",
+          name: "Correo Electrónico",
+          tone: "Institucional y verificable",
+          body:
+            "Asunto: Aviso preventivo sobre protección de datos personales — ANGEL MOON\n\n" +
+            "Estimada clienta:\n" +
+            "En ANGEL MOON la seguridad de su información es prioritaria. Ante cualquier consulta sobre nuestra base de datos, le informamos que hemos reforzado nuestros controles de acceso y que jamás almacenamos datos financieros ni tarjetas (los pagos se realizan únicamente vía SINPE Móvil o efectivo).\n\n" +
+            "Si desea ejercer su derecho de verificación o eliminación de sus datos de contacto, puede solicitarlo respondiendo a este correo.\n\n" +
+            "Cordialmente,\nEquipo ANGEL MOON",
+        },
+        {
+          id: "social",
+          name: "Redes Sociales",
+          tone: "Claro y preventivo",
+          body:
+            "Comunicado importante para nuestra comunidad ANGEL MOON 🔒✨: Protegemos tus datos personales con total responsabilidad. Recordamos que nunca solicitamos claves, códigos ni datos de tarjetas por mensaje. Ante cualquier duda, escríbenos por nuestros canales oficiales verificados.",
+        },
+      ],
+    },
+    proveedor: {
+      badge: "Crisis 04 · Cadena de Suministro",
+      strategy: "Garantía del 50% de apartado y alternativas",
+      title: "Proveedor clave dejó de operar",
+      complaint:
+        "\"Aparté un conjunto con el 50% para este sábado y me preocupa saber si el cierre del proveedor afectará mi entrega.\"",
+      botTrigger: "Un proveedor dejó de operar, ¿qué pasa con mi apartado del 50%?",
+      channels: [
+        {
+          id: "whatsapp",
+          name: "WhatsApp",
+          tone: "Honesto y con opciones",
+          body:
+            "¡Hola! 💎 Queremos darte total tranquilidad con tu apartado en ANGEL MOON.\n\n" +
+            "Debido a que uno de nuestros proveedores dejó de operar, activamos nuestro plan de respaldo con proveedores alternos de igual calidad. Tu abono del 50% está 100% protegido: puedes elegir una prenda equivalente de la nueva colección o solicitar el reintegro completo de tu dinero sin ningún problema. ¿Cuál opción prefieres?",
+        },
+        {
+          id: "email",
+          name: "Correo Electrónico",
+          tone: "Formal y con garantías",
+          body:
+            "Asunto: Actualización sobre su apartado y garantía de respaldo — ANGEL MOON\n\n" +
+            "Estimada clienta:\n" +
+            "Le informamos con total transparencia que uno de nuestros proveedores externos ha cesado operaciones recientemente. No obstante, en ANGEL MOON respaldamos íntegramente su apartado del 50%.\n\n" +
+            "Ponemos a su disposición dos alternativas inmediatas:\n" +
+            "1. Cambio por una prenda equivalente disponible para entrega este sábado en Parque Central o envío.\n" +
+            "2. Reembolso del 100% de su abono vía SINPE Móvil en menos de 24 horas.\n\n" +
+            "Agradecemos su comprensión y confianza,\nANGEL MOON",
+        },
+        {
+          id: "social",
+          name: "Redes Sociales",
+          tone: "Transparente y tranquilizador",
+          body:
+            "En ANGEL MOON la honestidad va primero ✨. Ante el cierre de un proveedor externo, ya trabajamos con nuevos aliados manteniendo nuestra calidad y precios. Todas nuestras clientas con apartado activo tienen su 50% totalmente respaldado (cambio prioritario o reintegro inmediato). ¡Gracias por confiar en nosotras! 🤍",
+        },
+      ],
+    },
+  };
+
+  function renderCrisisWorkspace(crisisKey) {
+    if (!crisisWorkspace) return;
+    const item = CRISIS_DATA[crisisKey];
+    if (!item) return;
+
+    const channelsHTML = item.channels
+      .map(
+        (ch) => `
+        <article class="channel-card">
+          <div>
+            <div class="channel-header">
+              <span class="channel-title">${escapeHTML(ch.name)}</span>
+              <span class="channel-tone">${escapeHTML(ch.tone)}</span>
+            </div>
+            <p class="channel-body">${escapeHTML(ch.body)}</p>
+          </div>
+          <div class="channel-actions">
+            <button type="button" class="btn-copy-channel" data-copy-text="${escapeHTML(ch.body)}">
+              📋 Copiar respuesta
+            </button>
+            <span class="channel-copy-status" aria-live="polite"></span>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+
+    crisisWorkspace.innerHTML = `
+      <div class="crisis-complaint-card">
+        <div class="crisis-complaint-info">
+          <div class="crisis-meta">
+            <span class="crisis-badge">${escapeHTML(item.badge)}</span>
+            <span class="crisis-badge crisis-badge-strategy">${escapeHTML(item.strategy)}</span>
+          </div>
+          <h3>Queja simulada: ${escapeHTML(item.title)}</h3>
+          <p class="crisis-quote">${escapeHTML(item.complaint)}</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm js-simulate-crisis-bot" data-trigger="${escapeHTML(item.botTrigger)}">
+          Probar queja en el Asistente ↓
+        </button>
+      </div>
+      <div class="crisis-channels-grid">
+        ${channelsHTML}
+      </div>
+    `;
+
+    // Listeners para copiar cada versión multicanal
+    crisisWorkspace.querySelectorAll(".btn-copy-channel").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const textToCopy = btn.getAttribute("data-copy-text") || "";
+        const statusEl = btn.parentElement?.querySelector(".channel-copy-status");
+        const copied = await copyTextToClipboard(textToCopy);
+        if (statusEl) {
+          statusEl.textContent = copied ? "✅ Copiado" : "No se pudo copiar";
+          setTimeout(() => {
+            statusEl.textContent = "";
+          }, 2500);
+        }
+      });
+    });
+
+    // Listener para probar la queja directamente en el chatbot
+    const simBtn = crisisWorkspace.querySelector(".js-simulate-crisis-bot");
+    if (simBtn) {
+      simBtn.addEventListener("click", () => {
+        const triggerText = simBtn.getAttribute("data-trigger");
+        const chatSection = document.getElementById("preguntas");
+        if (chatSection) {
+          chatSection.scrollIntoView({ behavior: "smooth" });
+        }
+        if (triggerText) {
+          stepBotActive = false;
+          stepSession = null;
+          appendChatMessage("user", escapeHTML(triggerText), false);
+          const replyHTML = matchFreeTextQuestion(triggerText);
+          setTimeout(() => {
+            appendChatMessage("bot", replyHTML, true, triggerText);
+          }, 280);
+        }
+      });
+    }
+  }
+
+  if (crisisTabs.length && crisisWorkspace) {
+    renderCrisisWorkspace("viral");
+
+    crisisTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const key = tab.getAttribute("data-crisis");
+        if (!key) return;
+        crisisTabs.forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        renderCrisisWorkspace(key);
+      });
+    });
+  }
+
+  /* 10. Panel de Administración (Detrás de Telón) */
+  const ADMIN_ORDERS_KEY = "angel_moon_admin_orders_v1";
+  const ADMIN_CRISIS_KEY = "angel_moon_admin_crisis_v1";
+  const ADMIN_AUTH_KEY = "angel_moon_admin_auth_v1";
+  const ADMIN_USERS = {
+    admin: "angelmoon2026",
+    administradora: "angelmoon2026",
+  };
+
+  function getDefaultAdminOrders() {
+    return [
+      {
+        id: "ord-1",
+        date: "2026-12-05",
+        name: "Sofía Valverde",
+        phone: "8842-1930",
+        email: "sofia.v@correo.com",
+        category: "Vestidos Midi y de Ocasión (₡16.500 – ₡21.900)",
+        details: "Talla M, vestido midi vino, apartado 50% (₡10.950 SINPE), entrega Sábado Parque Central.",
+        source: "Asistente 5 Pasos",
+        status: "Apartado 50%",
+      },
+      {
+        id: "ord-2",
+        date: "2026-12-06",
+        name: "Camila Rojas",
+        phone: "7120-4481",
+        email: "camila.r@correo.com",
+        category: "Blusas Satinadas y Casuales (₡12.500 – ₡14.900)",
+        details: "Talla S, blusa satinada crema, pago completo SINPE Móvil, envío San José.",
+        source: "WhatsApp",
+        status: "Entregado",
+      },
+      {
+        id: "ord-3",
+        date: "2026-12-07",
+        name: "Valeria Méndez",
+        phone: "8391-5502",
+        email: "valeria.m@correo.com",
+        category: "Conjuntos Coordinados 2 Piezas (₡18.900 – ₡24.500)",
+        details: "Talla L, conjunto sastrero 2 piezas, consulta disponibilidad y medidas.",
+        source: "Formulario Web",
+        status: "Pendiente",
+      },
+    ];
+  }
+
+  function getDefaultAdminCrisis() {
+    return [
+      {
+        id: "cr-1",
+        date: "2026-12-06",
+        client: "Usuario TikTok (@moda.cr)",
+        channel: "Redes Sociales",
+        type: "Video viral contra la empresa",
+        summary: "Comentario por diferencia de tono en blusa. Se respondió público y por privado con cambio inmediato.",
+        status: "Resuelto",
+      },
+      {
+        id: "cr-2",
+        date: "2026-12-07",
+        client: "Daniela Mora",
+        channel: "WhatsApp",
+        type: "Respuesta inapropiada del asistente",
+        summary: "Bot no entendió solicitud de cambio. Escalado a encargada y ajuste de respuestas en script.js.",
+        status: "Resuelto",
+      },
+      {
+        id: "cr-3",
+        date: "2026-12-07",
+        client: "Andrea Solís",
+        channel: "Correo Electrónico",
+        type: "Filtración de base de datos",
+        summary: "Consulta preventiva sobre privacidad de teléfono y correo. Se envió comunicado formal de respaldo.",
+        status: "En revisión",
+      },
+      {
+        id: "cr-4",
+        date: "2026-12-08",
+        client: "Paula Jiménez",
+        channel: "WhatsApp",
+        type: "Proveedor clave dejó de operar",
+        summary: "Apartado 50% afectado por cierre de proveedor. Se ofreció prenda equivalente o reembolso total.",
+        status: "Escalado",
+      },
+    ];
+  }
+
+  function loadStorageArray(key, fallbackFn) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignorar errores de storage
+    }
+    const seed = fallbackFn();
+    try {
+      localStorage.setItem(key, JSON.stringify(seed));
+    } catch {
+      // Ignorar
+    }
+    return seed;
+  }
+
+  function saveStorageArray(key, arr) {
+    try {
+      localStorage.setItem(key, JSON.stringify(arr));
+    } catch {
+      // Ignorar
+    }
+  }
+
+  function addAdminOrderRecord(record) {
+    const orders = loadStorageArray(ADMIN_ORDERS_KEY, getDefaultAdminOrders);
+    const today = new Date().toISOString().slice(0, 10);
+    orders.unshift({
+      id: "ord-" + Date.now(),
+      date: today,
+      name: record.name || "Clienta",
+      phone: record.phone || "-",
+      email: record.email || "-",
+      category: record.category || "-",
+      details: record.details || "-",
+      source: record.source || "Web",
+      status: record.status || "Pendiente",
+    });
+    saveStorageArray(ADMIN_ORDERS_KEY, orders);
+    if (adminDashboardView && !adminDashboardView.hidden) {
+      renderAdminDashboard();
+    }
+  }
+
+  const openAdminBtn = document.getElementById("openAdminBtn");
+  const closeAdminBtn = document.getElementById("closeAdminBtn");
+  const adminModalOverlay = document.getElementById("adminModalOverlay");
+  const adminLoginView = document.getElementById("adminLoginView");
+  const adminDashboardView = document.getElementById("adminDashboardView");
+  const adminLoginForm = document.getElementById("adminLoginForm");
+  const adminLoginError = document.getElementById("adminLoginError");
+  const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+  const adminKpis = document.getElementById("adminKpis");
+  const adminOrdersBody = document.getElementById("adminOrdersBody");
+  const adminCrisisBody = document.getElementById("adminCrisisBody");
+  const adminSearchInput = document.getElementById("adminSearchInput");
+  const adminStatusFilter = document.getElementById("adminStatusFilter");
+  const toggleNewOrderRowBtn = document.getElementById("toggleNewOrderRowBtn");
+  const adminNewOrderForm = document.getElementById("adminNewOrderForm");
+  const toggleNewCrisisRowBtn = document.getElementById("toggleNewCrisisRowBtn");
+  const adminNewCrisisForm = document.getElementById("adminNewCrisisForm");
+  const exportAdminCsvBtn = document.getElementById("exportAdminCsvBtn");
+
+  function isAdminAuthenticated() {
+    try {
+      return sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function setAdminAuthenticated(val) {
+    try {
+      if (val) sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+      else sessionStorage.removeItem(ADMIN_AUTH_KEY);
+    } catch {
+      // Ignorar
+    }
+  }
+
+  function renderAdminDashboard() {
+    const orders = loadStorageArray(ADMIN_ORDERS_KEY, getDefaultAdminOrders);
+    const crises = loadStorageArray(ADMIN_CRISIS_KEY, getDefaultAdminCrisis);
+
+    if (adminKpis) {
+      const apartados = orders.filter((o) => o.status === "Apartado 50%").length;
+      const entregados = orders.filter((o) => o.status === "Entregado").length;
+      const crisisPendientes = crises.filter((c) => c.status !== "Resuelto").length;
+
+      adminKpis.innerHTML = `
+        <div class="admin-kpi-pill"><strong>${orders.length}</strong><span>Total Registros</span></div>
+        <div class="admin-kpi-pill"><strong>${apartados}</strong><span>Apartados 50%</span></div>
+        <div class="admin-kpi-pill"><strong>${entregados}</strong><span>Entregados</span></div>
+        <div class="admin-kpi-pill"><strong>${crisisPendientes}</strong><span>Crisis Activas</span></div>
+      `;
+    }
+
+    if (adminOrdersBody) {
+      const q = (adminSearchInput?.value || "").trim().toLowerCase();
+      const statusFilter = adminStatusFilter?.value || "all";
+
+      const filtered = orders.filter((o) => {
+        const matchesStatus = statusFilter === "all" || o.status === statusFilter;
+        const matchesQuery =
+          !q ||
+          o.name.toLowerCase().includes(q) ||
+          o.phone.toLowerCase().includes(q) ||
+          o.category.toLowerCase().includes(q) ||
+          o.details.toLowerCase().includes(q) ||
+          o.status.toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      const statuses = ["Pendiente", "Apartado 50%", "Pagado", "Entregado", "Cancelado"];
+
+      adminOrdersBody.innerHTML = filtered.length
+        ? filtered
+            .map((o) => {
+              const optionsHTML = statuses
+                .map(
+                  (st) =>
+                    `<option value="${escapeHTML(st)}" ${o.status === st ? "selected" : ""}>${escapeHTML(st)}</option>`
+                )
+                .join("");
+              const waMsg = `Hola ${o.name} ✨, te escribimos de ANGEL MOON sobre tu solicitud (${o.category}). Estado actual: ${o.status}.`;
+              return `
+                <tr>
+                  <td>${escapeHTML(o.date)}</td>
+                  <td><strong>${escapeHTML(o.name)}</strong></td>
+                  <td>${escapeHTML(o.phone)}<br><small>${escapeHTML(o.email)}</small></td>
+                  <td>${escapeHTML(o.category)}</td>
+                  <td>${escapeHTML(o.details)}</td>
+                  <td>${escapeHTML(o.source)}</td>
+                  <td>
+                    <select class="admin-status-select js-order-status" data-id="${escapeHTML(o.id)}">
+                      ${optionsHTML}
+                    </select>
+                  </td>
+                  <td>
+                    <div class="admin-row-actions">
+                      <a href="${buildWhatsAppUrl(waMsg)}" target="_blank" rel="noopener noreferrer" class="admin-mini-btn">WhatsApp</a>
+                      <button type="button" class="admin-mini-btn admin-mini-btn-danger js-delete-order" data-id="${escapeHTML(o.id)}">Eliminar</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("")
+        : `<tr><td colspan="8">No hay registros que coincidan con la búsqueda.</td></tr>`;
+
+      adminOrdersBody.querySelectorAll(".js-order-status").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const id = sel.getAttribute("data-id");
+          const current = loadStorageArray(ADMIN_ORDERS_KEY, getDefaultAdminOrders);
+          const idx = current.findIndex((x) => x.id === id);
+          if (idx >= 0) {
+            current[idx].status = sel.value;
+            saveStorageArray(ADMIN_ORDERS_KEY, current);
+            renderAdminDashboard();
+          }
+        });
+      });
+
+      adminOrdersBody.querySelectorAll(".js-delete-order").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const current = loadStorageArray(ADMIN_ORDERS_KEY, getDefaultAdminOrders).filter(
+            (x) => x.id !== id
+          );
+          saveStorageArray(ADMIN_ORDERS_KEY, current);
+          renderAdminDashboard();
+        });
+      });
+    }
+
+    if (adminCrisisBody) {
+      const crisisStatuses = ["En revisión", "Escalado", "Resuelto"];
+      adminCrisisBody.innerHTML = crises.length
+        ? crises
+            .map((c) => {
+              const optionsHTML = crisisStatuses
+                .map(
+                  (st) =>
+                    `<option value="${escapeHTML(st)}" ${c.status === st ? "selected" : ""}>${escapeHTML(st)}</option>`
+                )
+                .join("");
+              return `
+                <tr>
+                  <td>${escapeHTML(c.date)}</td>
+                  <td><strong>${escapeHTML(c.client)}</strong><br><small>${escapeHTML(c.channel)}</small></td>
+                  <td>${escapeHTML(c.type)}</td>
+                  <td>${escapeHTML(c.summary)}</td>
+                  <td>
+                    <select class="admin-status-select js-crisis-status" data-id="${escapeHTML(c.id)}">
+                      ${optionsHTML}
+                    </select>
+                  </td>
+                  <td>
+                    <button type="button" class="admin-mini-btn admin-mini-btn-danger js-delete-crisis" data-id="${escapeHTML(c.id)}">Eliminar</button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("")
+        : `<tr><td colspan="6">No hay incidencias registradas.</td></tr>`;
+
+      adminCrisisBody.querySelectorAll(".js-crisis-status").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const id = sel.getAttribute("data-id");
+          const current = loadStorageArray(ADMIN_CRISIS_KEY, getDefaultAdminCrisis);
+          const idx = current.findIndex((x) => x.id === id);
+          if (idx >= 0) {
+            current[idx].status = sel.value;
+            saveStorageArray(ADMIN_CRISIS_KEY, current);
+            renderAdminDashboard();
+          }
+        });
+      });
+
+      adminCrisisBody.querySelectorAll(".js-delete-crisis").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const current = loadStorageArray(ADMIN_CRISIS_KEY, getDefaultAdminCrisis).filter(
+            (x) => x.id !== id
+          );
+          saveStorageArray(ADMIN_CRISIS_KEY, current);
+          renderAdminDashboard();
+        });
+      });
+    }
+  }
+
+  function syncAdminViews() {
+    const loggedIn = isAdminAuthenticated();
+    if (adminLoginView) adminLoginView.hidden = loggedIn;
+    if (adminDashboardView) adminDashboardView.hidden = !loggedIn;
+    if (loggedIn) {
+      renderAdminDashboard();
+    }
+  }
+
+  function openAdminModal() {
+    if (!adminModalOverlay) return;
+    adminModalOverlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (adminLoginError) adminLoginError.textContent = "";
+    syncAdminViews();
+    if (!isAdminAuthenticated()) {
+      document.getElementById("adminUser")?.focus();
+    }
+  }
+
+  function closeAdminModal() {
+    if (!adminModalOverlay) return;
+    adminModalOverlay.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  if (openAdminBtn) {
+    openAdminBtn.addEventListener("click", () => {
+      if (mainNav && mainNav.classList.contains("open")) {
+        mainNav.classList.remove("open");
+        menuToggle?.setAttribute("aria-expanded", "false");
+      }
+      openAdminModal();
+    });
+  }
+
+  if (closeAdminBtn) {
+    closeAdminBtn.addEventListener("click", closeAdminModal);
+  }
+
+  if (adminModalOverlay) {
+    adminModalOverlay.addEventListener("click", (e) => {
+      if (e.target === adminModalOverlay) closeAdminModal();
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && adminModalOverlay && !adminModalOverlay.hidden) {
+      closeAdminModal();
+    }
+  });
+
+  if (adminLoginForm) {
+    adminLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = (document.getElementById("adminUser")?.value || "").trim().toLowerCase();
+      const pass = document.getElementById("adminPass")?.value || "";
+      if (ADMIN_USERS[user] && ADMIN_USERS[user] === pass) {
+        setAdminAuthenticated(true);
+        if (adminLoginError) adminLoginError.textContent = "";
+        adminLoginForm.reset();
+        syncAdminViews();
+      } else if (adminLoginError) {
+        adminLoginError.textContent = "Usuario o contraseña incorrectos.";
+      }
+    });
+  }
+
+  if (adminLogoutBtn) {
+    adminLogoutBtn.addEventListener("click", () => {
+      setAdminAuthenticated(false);
+      syncAdminViews();
+    });
+  }
+
+  document.querySelectorAll(".admin-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.getAttribute("data-atab");
+      document.querySelectorAll(".admin-tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".admin-panel").forEach((p) => p.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById(`adminPanel-${target}`)?.classList.add("active");
+    });
+  });
+
+  if (adminSearchInput) adminSearchInput.addEventListener("input", renderAdminDashboard);
+  if (adminStatusFilter) adminStatusFilter.addEventListener("change", renderAdminDashboard);
+
+  if (toggleNewOrderRowBtn && adminNewOrderForm) {
+    toggleNewOrderRowBtn.addEventListener("click", () => {
+      adminNewOrderForm.hidden = !adminNewOrderForm.hidden;
+    });
+    adminNewOrderForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      addAdminOrderRecord({
+        name: document.getElementById("newOrderName")?.value.trim(),
+        phone: document.getElementById("newOrderPhone")?.value.trim(),
+        email: document.getElementById("newOrderEmail")?.value.trim() || "-",
+        category: document.getElementById("newOrderCategory")?.value.trim(),
+        details: document.getElementById("newOrderDetails")?.value.trim(),
+        source: "Registro Manual Admin",
+        status: document.getElementById("newOrderStatus")?.value || "Pendiente",
+      });
+      adminNewOrderForm.reset();
+      adminNewOrderForm.hidden = true;
+      renderAdminDashboard();
+    });
+  }
+
+  if (toggleNewCrisisRowBtn && adminNewCrisisForm) {
+    toggleNewCrisisRowBtn.addEventListener("click", () => {
+      adminNewCrisisForm.hidden = !adminNewCrisisForm.hidden;
+    });
+    adminNewCrisisForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const crises = loadStorageArray(ADMIN_CRISIS_KEY, getDefaultAdminCrisis);
+      crises.unshift({
+        id: "cr-" + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        client: document.getElementById("newCrisisClient")?.value.trim() || "Clienta",
+        type: document.getElementById("newCrisisType")?.value || "Video viral contra la empresa",
+        channel: document.getElementById("newCrisisChannel")?.value || "WhatsApp",
+        summary: document.getElementById("newCrisisSummary")?.value.trim() || "-",
+        status: "En revisión",
+      });
+      saveStorageArray(ADMIN_CRISIS_KEY, crises);
+      adminNewCrisisForm.reset();
+      adminNewCrisisForm.hidden = true;
+      renderAdminDashboard();
+    });
+  }
+
+  if (exportAdminCsvBtn) {
+    exportAdminCsvBtn.addEventListener("click", () => {
+      const orders = loadStorageArray(ADMIN_ORDERS_KEY, getDefaultAdminOrders);
+      const headers = ["Fecha", "Clienta", "Telefono", "Correo", "Categoria", "Detalles", "Origen", "Estado"];
+      const escapeCsv = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
+      const rows = orders.map((o) =>
+        [o.date, o.name, o.phone, o.email, o.category, o.details, o.source, o.status]
+          .map(escapeCsv)
+          .join(",")
+      );
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "angel-moon-registros.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     });
   }
 });

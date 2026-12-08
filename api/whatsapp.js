@@ -144,9 +144,9 @@ export function processConversationStep(sessionId, incomingText, existingSession
 
   // Paso 3: Recibir Correo -> Mostrar Menú Numérico (1 al 9)
   if (session.step === "ASK_EMAIL") {
-    if (!cleanText.includes("@") || !cleanText.includes(".")) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanText)) {
       return {
-        reply: "Por favor escribe un *correo electrónico válido* que incluya '@' (ej. clienta@correo.com):",
+        reply: "Por favor escribe un *correo electrónico válido* (ej. clienta@correo.com):",
         session,
       };
     }
