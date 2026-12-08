@@ -1854,6 +1854,63 @@ ul {
   color: #ffffff;
 }
 
+.admin-reports-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.admin-report-card {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.admin-report-card h3 {
+  font-size: 1.05rem;
+  color: var(--brand-plum);
+  margin-bottom: 12px;
+}
+
+.admin-report-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--border-soft);
+  font-size: 0.86rem;
+}
+
+.admin-report-list li:last-child {
+  border-bottom: none;
+}
+
+.admin-report-list strong {
+  color: var(--brand-plum);
+}
+
+.admin-security-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+
+.admin-security-list li {
+  padding: 8px 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 720px) {
+  .admin-reports-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ================= RESPONSIVE ================= */
 @media (max-width: 980px) {
   .hero-grid,

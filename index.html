@@ -746,8 +746,11 @@
         </div>
 
         <div class="admin-tabs">
-          <button type="button" class="admin-tab active" data-atab="registros">Registros de Pedidos y Apartados</button>
-          <button type="button" class="admin-tab" data-atab="quejas">Control de Crisis y Quejas (Fase 5)</button>
+          <button type="button" class="admin-tab active" data-atab="registros">Pedidos</button>
+          <button type="button" class="admin-tab" data-atab="clientes">Clientes (CRM)</button>
+          <button type="button" class="admin-tab" data-atab="quejas">Seguimiento y Crisis</button>
+          <button type="button" class="admin-tab" data-atab="satisfaccion">Satisfacción (CX)</button>
+          <button type="button" class="admin-tab" data-atab="reportes">Reportes y Seguridad</button>
         </div>
 
         <!-- Tab 1: Pedidos y Apartados -->
@@ -784,11 +787,11 @@
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>Fecha</th>
+                  <th>Código / Fecha</th>
                   <th>Clienta</th>
-                  <th>Contacto</th>
                   <th>Prenda / Categoría</th>
-                  <th>Detalles</th>
+                  <th>Monto / Abono / Saldo</th>
+                  <th>Entrega</th>
                   <th>Origen</th>
                   <th>Estado</th>
                   <th>Acciones</th>
@@ -799,11 +802,58 @@
           </div>
         </div>
 
-        <!-- Tab 2: Control de Crisis y Quejas -->
+        <!-- Tab 2: Clientes (CRM) -->
+        <div class="admin-panel" id="adminPanel-clientes">
+          <div class="admin-toolbar">
+            <p class="admin-panel-note">Fichas de clientes con código único (AM), preferencias, segmento y control anti-duplicados.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="toggleNewClientRowBtn">+ Nuevo cliente</button>
+          </div>
+
+          <form id="adminNewClientForm" class="admin-inline-form" hidden>
+            <input type="text" id="newClientName" placeholder="Nombre completo" required />
+            <input type="text" id="newClientPhone" placeholder="Teléfono (ej. 8888-1111)" required />
+            <input type="text" id="newClientIg" placeholder="Instagram (ej. @maria)" />
+            <select id="newClientChannel">
+              <option value="Instagram">Instagram</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Correo">Correo</option>
+            </select>
+            <select id="newClientPay">
+              <option value="SINPE">SINPE Móvil</option>
+              <option value="Efectivo">Efectivo</option>
+            </select>
+            <input type="text" id="newClientPrefs" placeholder="Preferencias (ej. Blusas)" />
+            <select id="newClientSegment">
+              <option value="Nuevo">Nuevo</option>
+              <option value="Frecuente">Frecuente</option>
+              <option value="En riesgo">En riesgo</option>
+            </select>
+            <button type="submit" class="btn btn-whatsapp btn-sm">Guardar</button>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Cliente</th>
+                  <th>Contacto / IG</th>
+                  <th>Canal / Pago</th>
+                  <th>Preferencias</th>
+                  <th>Segmento</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adminClientsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Control de Crisis y Quejas -->
         <div class="admin-panel" id="adminPanel-quejas">
           <div class="admin-toolbar">
-            <p class="admin-panel-note">Registro interno de incidencias y quejas multicanal (WhatsApp, Correo, Redes Sociales).</p>
-            <button type="button" class="btn btn-primary btn-sm" id="toggleNewCrisisRowBtn">+ Registrar queja</button>
+            <p class="admin-panel-note">Seguimiento de consultas, pagos pendientes y crisis multicanal (WhatsApp, Correo, Redes Sociales).</p>
+            <button type="button" class="btn btn-primary btn-sm" id="toggleNewCrisisRowBtn">+ Registrar caso</button>
           </div>
 
           <form id="adminNewCrisisForm" class="admin-inline-form" hidden>
@@ -813,13 +863,14 @@
               <option value="Respuesta inapropiada del asistente">2. Respuesta inapropiada del asistente</option>
               <option value="Filtración de base de datos">3. Filtración de base de datos</option>
               <option value="Proveedor clave dejó de operar">4. Proveedor clave dejó de operar</option>
+              <option value="Pago pendiente / Apartado">Pago pendiente / Apartado</option>
             </select>
             <select id="newCrisisChannel">
               <option value="WhatsApp">WhatsApp</option>
               <option value="Correo Electrónico">Correo Electrónico</option>
               <option value="Redes Sociales">Redes Sociales</option>
             </select>
-            <input type="text" id="newCrisisSummary" placeholder="Resumen de la queja y acción tomada" required />
+            <input type="text" id="newCrisisSummary" placeholder="Detalle y acción siguiente" required />
             <button type="submit" class="btn btn-whatsapp btn-sm">Registrar</button>
           </form>
 
@@ -827,10 +878,10 @@
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>Fecha</th>
+                  <th>ID / Fecha</th>
                   <th>Clienta / Canal</th>
-                  <th>Crisis Crítica</th>
-                  <th>Detalle / Seguimiento</th>
+                  <th>Tipo de Caso / Crisis</th>
+                  <th>Detalle y Acción Siguiente</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
@@ -838,6 +889,52 @@
               <tbody id="adminCrisisBody"></tbody>
             </table>
           </div>
+        </div>
+
+        <!-- Tab 4: Satisfacción (CX) -->
+        <div class="admin-panel" id="adminPanel-satisfaccion">
+          <div class="admin-toolbar">
+            <p class="admin-panel-note">Encuestas de satisfacción post-entrega (escala 1 a 5) e indicador de recompra.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="toggleNewSatRowBtn">+ Registrar opinión</button>
+          </div>
+
+          <form id="adminNewSatForm" class="admin-inline-form" hidden>
+            <input type="text" id="newSatClient" placeholder="Nombre de clienta" required />
+            <select id="newSatRating">
+              <option value="5">5 — Excelente</option>
+              <option value="4">4 — Muy buena</option>
+              <option value="3">3 — Regular</option>
+              <option value="2">2 — Mejorable</option>
+              <option value="1">1 — Deficiente</option>
+            </select>
+            <input type="text" id="newSatComment" placeholder="Comentario de la clienta" required />
+            <select id="newSatRebuy">
+              <option value="Sí">¿Volvería? Sí</option>
+              <option value="No">¿Volvería? No</option>
+            </select>
+            <button type="submit" class="btn btn-whatsapp btn-sm">Guardar</button>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID / Fecha</th>
+                  <th>Clienta</th>
+                  <th>Calificación</th>
+                  <th>Comentario</th>
+                  <th>¿Volvería a comprar?</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adminSatBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 5: Reportes y Seguridad de Datos -->
+        <div class="admin-panel" id="adminPanel-reportes">
+          <div id="adminReportsGrid" class="admin-reports-grid"></div>
         </div>
       </div>
     </div>
