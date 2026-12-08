@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ANGEL MOON — Lógica Principal, Fase 5 Multicanal y Asistente WhatsApp
+   ANGEL MOON — Lógica Principal, CRM y Asistente WhatsApp
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -827,7 +827,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* 9. Fase 5: Protocolo de 4 Crisis Críticas y Estrategia Multicanal */
+  /* 9. Protocolo Interno ante Situaciones Críticas y Estrategia Multicanal */
   const crisisTabs = document.querySelectorAll(".crisis-tab");
   const crisisWorkspace = document.getElementById("crisisWorkspace");
 
@@ -907,7 +907,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     datos: {
       badge: "Crisis 03 · Privacidad y Bases de Datos",
-      strategy: "Protección de datos (Fase 4), calma y acción verificable",
+      strategy: "Protección de datos, calma y acción verificable",
       title: "Filtración de base de datos",
       complaint:
         "\"Me preocupa que mi número de teléfono, correo y datos de apartado hayan quedado expuestos. ¿Qué está haciendo ANGEL MOON?\"",
@@ -1013,11 +1013,11 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="crisis-badge">${escapeHTML(item.badge)}</span>
             <span class="crisis-badge crisis-badge-strategy">${escapeHTML(item.strategy)}</span>
           </div>
-          <h3>Queja simulada: ${escapeHTML(item.title)}</h3>
+          <h3>Escenario: ${escapeHTML(item.title)}</h3>
           <p class="crisis-quote">${escapeHTML(item.complaint)}</p>
         </div>
         <button type="button" class="btn btn-primary btn-sm js-simulate-crisis-bot" data-trigger="${escapeHTML(item.botTrigger)}">
-          Probar queja en el Asistente ↓
+          Probar respuesta en el Asistente ↓
         </button>
       </div>
       <div class="crisis-channels-grid">
@@ -1081,7 +1081,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* 10. Panel de Administración (Detrás de Telón — CRM Completo Fases 3, 4 y 5) */
+  /* 10. Panel de Administración (Control Interno de Boutique y CRM) */
   const ADMIN_ORDERS_KEY = "angel_moon_admin_orders_v2";
   const ADMIN_CLIENTS_KEY = "angel_moon_admin_clients_v1";
   const ADMIN_CRISIS_KEY = "angel_moon_admin_crisis_v2";
@@ -1619,7 +1619,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       adminReportsGrid.innerHTML = `
         <div class="admin-report-card">
-          <h3>Resumen del CRM en Vivo (Fases 3 y 4)</h3>
+          <h3>Resumen del CRM en Vivo</h3>
           <ul class="admin-report-list">
             <li><span>Total de clientes</span><strong>${clients.length} (Nuevos: ${nuevos} · Frecuentes: ${frecuentes} · En riesgo: ${enRiesgo})</strong></li>
             <li><span>Pedidos registrados</span><strong>${orders.length}</strong></li>
@@ -1630,7 +1630,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </ul>
         </div>
         <div class="admin-report-card">
-          <h3>Seguridad y Protección de Datos (Fase 4 y 5)</h3>
+          <h3>Seguridad y Protección de Datos</h3>
           <ul class="admin-security-list">
             <li>🔒 <strong>Acceso restringido:</strong> Panel protegido con usuario y contraseña para uso exclusivo de la administradora.</li>
             <li>🛡️ <strong>Minimización de datos:</strong> Solo se registran datos necesarios para pedidos y entregas; nunca tarjetas ni claves.</li>
