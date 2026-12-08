@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 /**
  * ANGEL MOON — Webhook Oficial de WhatsApp Cloud API + Simulador Web
  * Archivo: api/whatsapp.js (Serverless Function en Vercel, cero dependencias externas)
@@ -36,6 +38,14 @@ function loadSession(sessionId) {
 }
 
 function saveSession(sessionId, sessionData) {
+  if (memorySessions.size > 1000) {
+    const now = Date.now();
+    for (const [k, v] of memorySessions.entries()) {
+      if (now - v.updatedAt > SESSION_TTL_MS) {
+        memorySessions.delete(k);
+      }
+    }
+  }
   memorySessions.set(sessionId, {
     ...sessionData,
     updatedAt: Date.now(),
@@ -62,10 +72,11 @@ function buildNumberedMenuText(customerName) {
  * Procesa el mensaje entrante según el paso actual de la clienta en ANGEL MOON
  */
 export function processConversationStep(sessionId, incomingText, existingSession = null) {
-  const cleanText = (incomingText || "").trim();
+  const safeSessionId = String(sessionId || "guest").slice(0, 80);
+  const cleanText = String(incomingText || "").trim().slice(0, 500);
   const lower = cleanText.toLowerCase();
 
-  let session = existingSession || loadSession(sessionId);
+  let session = existingSession || loadSession(safeSessionId);
 
   const isResetKeyword =
     !session ||
@@ -298,7 +309,29 @@ export async function GET(request) {
  */
 export async function POST(request) {
   try {
-    const body = await request.json();
+    const rawBody = await request.text();
+    if (rawBody.length > 65536) {
+      return Response.json({ ok: false, error: "Payload demasiado grande" }, { status: 413 });
+    }
+
+    let body;
+    try {
+      body = JSON.parse(rawBody || "{}");
+    } catch {
+      return Response.json({ ok: false, error: "JSON inválido" }, { status: 400 });
+    }
+
+    // Verificación opcional de firma Meta X-Hub-Signature-256 si WHATSAPP_APP_SECRET está definido
+    const appSecret = process.env.WHATSAPP_APP_SECRET;
+    if (appSecret && body?.object === "whatsapp_business_account") {
+      const sigHeader = request.headers.get("x-hub-signature-256") || "";
+      const expected = "sha256=" + crypto.createHmac("sha256", appSecret).update(rawBody).digest("hex");
+      const sigBuf = Buffer.from(sigHeader);
+      const expBuf = Buffer.from(expected);
+      if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+        return Response.json({ ok: false, error: "Firma inválida" }, { status: 401 });
+      }
+    }
 
     // 1. Modo simulador / asistente interactivo desde la página web
     if (body && body.mode === "simulate") {

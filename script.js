@@ -1086,10 +1086,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const ADMIN_CRISIS_KEY = "angel_moon_admin_crisis_v2";
   const ADMIN_SAT_KEY = "angel_moon_admin_sat_v1";
   const ADMIN_AUTH_KEY = "angel_moon_admin_auth_v1";
-  const ADMIN_USERS = {
-    admin: "angelmoon2026",
-    administradora: "angelmoon2026",
-  };
+  const ADMIN_LOCK_KEY = "angel_moon_admin_lock_v1";
+  const ADMIN_ALLOWED_USERS = ["admin", "administradora"];
+  const ADMIN_PASS_SHA256 = "0d8bc232cb7ff70ac318871a6ba2a9a846d7c6f8cbba3041b24a56c03fe1df7a";
+
+  async function sha256Hex(text) {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+    return null;
+  }
 
   function getDefaultAdminClients() {
     return [
@@ -1443,6 +1452,7 @@ document.addEventListener("DOMContentLoaded", () => {
       adminOrdersBody.querySelectorAll(".js-delete-order").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-id");
+          if (!window.confirm(`¿Seguro que deseas eliminar el pedido ${id}? Esta acción no se puede deshacer.`)) return;
           const current = loadStorageArray(ADMIN_ORDERS_KEY, getDefaultAdminOrders).filter(
             (x) => x.id !== id
           );
@@ -1500,6 +1510,7 @@ document.addEventListener("DOMContentLoaded", () => {
       adminClientsBody.querySelectorAll(".js-delete-client").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-id");
+          if (!window.confirm(`¿Seguro que deseas eliminar la ficha del cliente ${id}?`)) return;
           const current = loadStorageArray(ADMIN_CLIENTS_KEY, getDefaultAdminClients).filter(
             (x) => x.id !== id
           );
@@ -1556,6 +1567,7 @@ document.addEventListener("DOMContentLoaded", () => {
       adminCrisisBody.querySelectorAll(".js-delete-crisis").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-id");
+          if (!window.confirm(`¿Seguro que deseas eliminar el caso ${id}?`)) return;
           const current = loadStorageArray(ADMIN_CRISIS_KEY, getDefaultAdminCrisis).filter(
             (x) => x.id !== id
           );
@@ -1588,6 +1600,7 @@ document.addEventListener("DOMContentLoaded", () => {
       adminSatBody.querySelectorAll(".js-delete-sat").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-id");
+          if (!window.confirm(`¿Seguro que deseas eliminar la encuesta ${id}?`)) return;
           const current = loadStorageArray(ADMIN_SAT_KEY, getDefaultAdminSat).filter(
             (x) => x.id !== id
           );
@@ -1681,17 +1694,55 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   if (adminLoginForm) {
-    adminLoginForm.addEventListener("submit", (e) => {
+    adminLoginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      let lockState = { attempts: 0, lockedUntil: 0 };
+      try {
+        lockState = JSON.parse(sessionStorage.getItem(ADMIN_LOCK_KEY) || "null") || lockState;
+      } catch {
+        // Ignorar
+      }
+
+      const now = Date.now();
+      if (lockState.lockedUntil && now < lockState.lockedUntil) {
+        const secs = Math.ceil((lockState.lockedUntil - now) / 1000);
+        if (adminLoginError) {
+          adminLoginError.textContent = `Demasiados intentos fallidos. Espera ${secs}s para volver a intentar.`;
+        }
+        return;
+      }
+
       const user = (document.getElementById("adminUser")?.value || "").trim().toLowerCase();
       const pass = document.getElementById("adminPass")?.value || "";
-      if (ADMIN_USERS[user] && ADMIN_USERS[user] === pass) {
+      const passHash = await sha256Hex(pass);
+      const validPass = passHash ? passHash === ADMIN_PASS_SHA256 : btoa(pass) === "YW5nZWxtb29uMjAyNg==";
+
+      if (ADMIN_ALLOWED_USERS.includes(user) && validPass) {
+        try {
+          sessionStorage.removeItem(ADMIN_LOCK_KEY);
+        } catch {
+          // Ignorar
+        }
         setAdminAuthenticated(true);
         if (adminLoginError) adminLoginError.textContent = "";
         adminLoginForm.reset();
         syncAdminViews();
-      } else if (adminLoginError) {
-        adminLoginError.textContent = "Usuario o contraseña incorrectos.";
+      } else {
+        lockState.attempts = (lockState.attempts || 0) + 1;
+        if (lockState.attempts >= 5) {
+          lockState.lockedUntil = now + 30000;
+          lockState.attempts = 0;
+        }
+        try {
+          sessionStorage.setItem(ADMIN_LOCK_KEY, JSON.stringify(lockState));
+        } catch {
+          // Ignorar
+        }
+        if (adminLoginError) {
+          adminLoginError.textContent = lockState.lockedUntil > now
+            ? "Acceso bloqueado temporalmente por 30 segundos tras 5 intentos fallidos."
+            : `Usuario o contraseña incorrectos (intento ${lockState.attempts}/5).`;
+        }
       }
     });
   }
@@ -1820,7 +1871,11 @@ document.addEventListener("DOMContentLoaded", () => {
     exportAdminCsvBtn.addEventListener("click", () => {
       const orders = loadStorageArray(ADMIN_ORDERS_KEY, getDefaultAdminOrders);
       const headers = ["Fecha", "Clienta", "Telefono", "Correo", "Categoria", "Detalles", "Origen", "Estado"];
-      const escapeCsv = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
+      const escapeCsv = (val) => {
+        const str = String(val || "");
+        const safe = /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
       const rows = orders.map((o) =>
         [o.date, o.name, o.phone, o.email, o.category, o.details, o.source, o.status]
           .map(escapeCsv)
